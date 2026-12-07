@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản Tin Thể Thao: Bí Ẩn Nhà Tiên Tri Paul - Toán 7</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Be Vietnam Pro & Oswald cho phong cách bản tin thể thao hiện đại -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        sports: ['"Oswald"', 'sans-serif'],
+                    },
+                    colors: {
+                        stadiumBlue: '#071936',
+                        broadcastBlue: '#0f3460',
+                        neonCyan: '#38bdf8',
+                        sportOrange: '#f97316',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.7s ease-out forwards',
+                        'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-glow': 'pulseGlow 2.2s infinite ease-in-out',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 18px rgba(249, 115, 22, 0.7), inset 0 0 10px rgba(255,255,255,0.4)' },
+                            '50%': { boxShadow: '0 0 32px rgba(56, 189, 248, 0.95), inset 0 0 16px rgba(255,255,255,0.7)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Đảm bảo không cuộn ngang và giữ khung hình 16:9 chuẩn xác */
+        body {
+            background: radial-gradient(circle at top, #0f2952 0%, #050d1d 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Trình bày phân số chuẩn Toán học: tử số trên, gạch ngang, mẫu số dưới */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.25em;
+            line-height: 1.1;
+            font-weight: 700;
+        }
+        .math-frac .num {
+            border-bottom: 2px solid currentColor;
+            padding: 0 0.25em 2px 0.25em;
+        }
+        .math-frac .den {
+            padding: 2px 0.25em 0 0.25em;
+        }
+
+        /* Hiệu ứng ánh sáng sân vận động & dải chạy bản tin */
+        .stadium-grid {
+            background-image: linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Thanh cuộn tinh gọn bên trong bảng điện tử nếu màn hình quá nhỏ */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.6);
+            border-radius: 999px;
+        }
+
+        /* Căn chỉnh tọa độ tương đối chính xác cho bảng điện tử trên video gốc (1920x1080)
+           Dựa trên khung hình từ giây 32 -> 40.18:
+           - Phát thanh viên ở bên trái (~5% -> 27%)
+           - Bạch tuộc Paul và 2 hộp thức ăn ở góc dưới bên phải (~71% -> 98%)
+           - Bảng điện tử ở chính giữa hơi lệch trên (~29.5% trái, ~14.5% trên, rộng ~41.5%, cao ~50.5%) */
+        #digital-board-overlay {
+            position: absolute;
+            left: 29.4%;
+            top: 14.2%;
+            width: 41.6%;
+            height: 50.8%;
+            border-radius: 1.4vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+    <!-- THANH TIÊU ĐỀ BÀI HỌC & ĐIỀU KHIỂN GIÁO VIÊN -->
+    <header class="w-full max-w-6xl mb-2 sm:mb-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-sky-500/30 backdrop-blur-md px-3 sm:px-5 py-2 rounded-2xl shadow-lg">
+        <div class="flex items-center gap-2.5">
+            <span class="bg-orange-500 text-white font-sports tracking-wider text-xs sm:text-sm px-2.5 py-1 rounded-lg uppercase shadow">
+                Toán 7 • KNTT
+            </span>
+            <div>
+                <h1 class="text-xs sm:text-sm md:text-base font-bold text-sky-100 leading-tight">
+                    BÀI 30: LÀM QUEN VỚI XÁC SUẤT CỦA BIẾN CỐ
+                </h1>
+                <p class="text-[11px] sm:text-xs text-sky-300/90">
+                    Vận dụng – Bản tin thể thao: <span class="text-orange-400 font-semibold">Bí ẩn nhà tiên tri Paul</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Công cụ điều khiển âm thanh & Cài đặt thời điểm hiển thị câu hỏi cho giáo viên -->
+        <div class="flex items-center gap-2">
+            <!-- Nút Bật/Tắt Âm thanh chung -->
+            <button id="btn-toggle-audio" type="button" title="Bật / Tắt âm thanh"
+                class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+                <svg id="icon-audio-on" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="icon-audio-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+                <span id="audio-status-text" class="hidden sm:inline">Âm thanh: Bật</span>
+            </button>
+
+            <!-- Nút Cài đặt dành cho Giáo viên (Chỉnh QUESTION_TIME) -->
+            <button id="btn-teacher-settings" type="button" title="Cài đặt thời điểm câu hỏi"
+                class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer">
+                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="hidden md:inline">Cài đặt GV</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- KHUNG SÂN KHẤU CHÍNH TỶ LỆ 16:9 -->
+    <main id="stage-container" class="relative w-full max-w-6xl aspect-video bg-stadiumBlue rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)] border-2 border-sky-400/40">
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 1 & 2: VIDEO BẢN TIN GỐC + LỚP BẢNG ĐIỆN TỬ TƯƠNG TÁC
+             ===================================================================== -->
+        <section id="video-stage" class="relative w-full h-full">
+            <!-- Video MP4 gốc từ đường dẫn tương đối ./video.mp4 -->
+            <video id="news-video" class="w-full h-full object-cover" src="./video.mp4" playsinline controls preload="metadata">
+                <source src="./video.mp4" type="video/mp4">
+                Trình duyệt của bạn không hỗ trợ phát video HTML5.
+            </video>
+
+            <!-- Canvas ẩn dùng để chụp lại khung hình cuối video nhằm tránh màn hình đen trên mọi trình duyệt -->
+            <canvas id="last-frame-canvas" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></canvas>
+
+            <!-- Nhãn góc truyền hình trực tiếp (ẩn trong 32s đầu để giữ nguyên video gốc) -->
+            <div id="live-badge" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 z-10 flex items-center gap-2 bg-slate-950/75 border border-sky-400/40 px-3 py-1 rounded-full backdrop-blur-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
+                <span class="font-sports text-xs sm:text-sm tracking-wider text-white uppercase">BẢN TIN THỂ THAO • TOÁN 7</span>
+            </div>
+
+            <!-- MÀN HÌNH CHỜ MỞ ĐẦU (Trước khi bấm BẮT ĐẦU XEM BẢN TIN) -->
+            <div id="start-overlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-gradient-to-b from-slate-950/75 via-blue-950/80 to-slate-950/90 backdrop-blur-sm p-4 text-center">
+                <!-- Hiệu ứng ánh đèn sân vận động -->
+                <div class="absolute inset-0 stadium-grid opacity-50 pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-2xl flex flex-col items-center animate-slide-up">
+                    <div class="inline-flex items-center gap-2 bg-sky-500/20 border border-sky-400/50 px-4 py-1.5 rounded-full mb-3 sm:mb-4">
+                        <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                        <span class="text-xs sm:text-sm font-bold tracking-wider text-sky-200 uppercase">Chuyên mục Vận dụng • Trang 55 SGK</span>
+                    </div>
+
+                    <h2 class="font-sports text-2xl sm:text-4xl md:text-5xl font-bold uppercase tracking-wide text-white drop-shadow-[0_4px_16px_rgba(56,189,248,0.6)] mb-2">
+                        BẢN TIN THỂ THAO:<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500">
+                            BÍ ẨN NHÀ TIÊN TRI PAUL
+                        </span>
+                    </h2>
+
+                    <p class="text-xs sm:text-base text-sky-100/90 max-w-lg mb-5 sm:mb-7 leading-relaxed">
+                        Theo dõi bản tin đặc biệt về trận chung kết World Cup 2010 và vận dụng kiến thức xác suất để giải mã thử thách cùng chú bạch tuộc Paul.
+                    </p>
+
+                    <button id="btn-start-news" type="button"
+                        class="group relative inline-flex items-center gap-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-sports text-base sm:text-xl tracking-wider uppercase px-6 sm:px-9 py-3 sm:py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.7)] transition-all transform hover:scale-105 active:scale-95 cursor-pointer">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 fill-current transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span>BẮT ĐẦU XEM BẢN TIN</span>
+                    </button>
+
+                    <!-- Thông báo lỗi rõ ràng nếu không tải được tệp ./video.mp4 -->
+                    <div id="video-error-note" class="hidden mt-4 max-w-lg text-left text-xs sm:text-sm text-rose-100 bg-rose-950/90 border border-rose-500/70 px-4 py-3 rounded-xl shadow-lg">
+                        <p class="font-bold text-rose-300 mb-1">⚠️ Không thể tải được video bản tin (./video.mp4)</p>
+                        <p id="video-error-detail" class="leading-relaxed">
+                            Giáo viên vui lòng kiểm tra lại: tệp <strong>video.mp4</strong> phải được đặt trong <strong>cùng thư mục</strong> với tệp <strong>index.html</strong> và giữ đúng tên <code>video.mp4</code> (chữ thường, không dấu).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =================================================================
+                 LỚP TƯƠNG TÁC NẰM GỌN TRONG BẢNG ĐIỆN TỬ GIỮA MÀN HÌNH VIDEO
+                 (Tọa độ % chuẩn xác, không che phát thanh viên bên trái & Paul bên phải)
+                 ================================================================= -->
+            <div id="digital-board-overlay" class="hidden z-20 p-[1.4%] sm:p-[2%] text-center select-none">
+                
+                <!-- TRẠNG THÁI A: TỪ GIÂY THỨ 32 ĐẾN KHI KẾT THÚC VIDEO (CHỈ HIỂN THỊ CÂU HỎI) -->
+                <div id="board-question-view" class="hidden w-full h-full flex flex-col items-center justify-center animate-fade-in px-2">
+                    <div class="inline-flex items-center gap-1.5 bg-orange-500/90 text-white font-sports tracking-wider uppercase text-[10px] sm:text-xs md:text-sm px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full shadow-md mb-1.5 sm:mb-3">
+                        <span>⚡ THỬ THÁCH DÀNH CHO EM</span>
+                    </div>
+                    <p class="text-white font-bold text-xs sm:text-base md:text-xl lg:text-2xl leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                        “Tính xác suất để Paul dự đoán đội Tây Ban Nha thắng.”
+                    </p>
+                </div>
+
+                <!-- TRẠNG THÁI B: ĐIỂM DỪNG TƯƠNG TÁC CUỐI VIDEO (40.18s) -->
+                <div id="board-pause-view" class="hidden w-full h-full flex flex-col justify-between items-center animate-fade-in custom-scroll overflow-y-auto px-1.5 py-1">
+                    <!-- Tiêu đề & Câu hỏi -->
+                    <div class="w-full">
+                        <div class="inline-flex items-center gap-1.5 bg-sky-500/25 border border-sky-300/50 text-sky-200 font-sports tracking-wider uppercase text-[9px] sm:text-xs md:text-sm px-2.5 py-0.5 rounded-full mb-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-ping"></span>
+                            <span>DỪNG LẠI VÀ SUY NGẪM</span>
+                        </div>
+                        <p class="text-white font-extrabold text-[11px] sm:text-sm md:text-base lg:text-lg leading-tight drop-shadow">
+                            “Tính xác suất để Paul dự đoán đội Tây Ban Nha thắng.”
+                        </p>
+                    </div>
+
+                    <!-- Hướng dẫn làm bài vào vở kèm biểu tượng quyển vở và bút chì -->
+                    <div class="w-full bg-slate-900/65 border border-sky-400/35 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 my-1 flex items-center justify-center gap-2">
+                        <!-- Icon Quyển vở & Bút chì SVG -->
+                        <svg class="w-5 h-5 sm:w-7 sm:h-7 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5l4 4-7.5 7.5H9v-4l7.5-7.5z" class="text-orange-400"/>
+                        </svg>
+                        <p class="text-[10px] sm:text-xs md:text-sm text-sky-100 font-medium text-left leading-tight">
+                            Các em hãy vận dụng kiến thức vừa học để trình bày lời giải vào vở.
+                        </p>
+                    </div>
+
+                    <!-- Khu vực hiển thị Gợi ý lần lượt (ẩn mặc định, hiện khi bấm GỢI Ý) -->
+                    <div id="hints-box" class="hidden w-full bg-blue-950/90 border border-amber-400/50 rounded-xl p-1.5 sm:p-2.5 text-left space-y-1 my-0.5 shadow-inner">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] sm:text-xs font-bold text-amber-300 uppercase tracking-wide">💡 Gợi ý tư duy:</span>
+                            <span id="hint-counter" class="text-[9px] sm:text-[11px] text-sky-300 font-semibold">1/3</span>
+                        </div>
+                        <ul id="hints-list" class="text-[10px] sm:text-xs text-white space-y-1 leading-snug"></ul>
+                    </div>
+
+                    <!-- Ba nút tương tác nằm gọn bên trong đáy bảng điện tử -->
+                    <div class="w-full grid grid-cols-3 gap-1 sm:gap-2 pt-1">
+                        <button id="btn-read-problem" type="button"
+                            class="bg-slate-800/95 hover:bg-sky-800 border border-sky-400/50 text-sky-100 font-bold text-[9px] sm:text-xs md:text-sm py-1.5 sm:py-2 px-1 rounded-xl shadow transition transform hover:scale-[1.03] active:scale-95 cursor-pointer leading-tight">
+                            📖 ĐỌC LẠI ĐỀ BÀI
+                        </button>
+                        <button id="btn-show-hint" type="button"
+                            class="bg-amber-600/95 hover:bg-amber-500 border border-amber-300/60 text-white font-bold text-[9px] sm:text-xs md:text-sm py-1.5 sm:py-2 px-1 rounded-xl shadow transition transform hover:scale-[1.03] active:scale-95 cursor-pointer leading-tight">
+                            💡 GỢI Ý
+                        </button>
+                        <button id="btn-completed" type="button"
+                            class="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 border border-orange-200/60 text-white font-bold text-[9px] sm:text-xs md:text-sm py-1.5 sm:py-2 px-1 rounded-xl shadow-md transition transform hover:scale-[1.03] active:scale-95 cursor-pointer leading-tight">
+                            ✅ EM ĐÃ HOÀN THÀNH
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =================================================================
+                 BẢNG THÔNG TIN ĐỀ BÀI SGK (Khi bấm ĐỌC LẠI ĐỀ BÀI)
+                 ================================================================= -->
+            <div id="problem-modal" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+                <div class="w-full max-w-2xl bg-gradient-to-b from-broadcastBlue to-stadiumBlue border-2 border-sky-400/60 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-2xl text-white">
+                    <div class="flex items-center justify-between border-b border-sky-400/30 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-orange-500 text-white font-sports text-xs sm:text-sm px-3 py-1 rounded-lg uppercase tracking-wider">
+                                Đề bài SGK
+                            </span>
+                            <h3 class="font-bold text-base sm:text-xl text-sky-200">Bài 8.5 (SGK – trang 55)</h3>
+                        </div>
+                        <button id="btn-close-problem-x" type="button" class="text-sky-300 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Đóng">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900/70 border border-sky-500/30 rounded-2xl p-4 sm:p-5 text-xs sm:text-base md:text-lg leading-relaxed text-sky-50 space-y-3">
+                        <p>
+                            Trước trận chung kết bóng đá World Cup năm 2010 giữa hai đội <strong>Hà Lan</strong> và <strong>Tây Ban Nha</strong>, để dự đoán kết quả người ta bỏ cùng loại thức ăn vào hai hộp giống nhau, một hộp có gắn cờ Hà Lan, một hộp gắn cờ Tây Ban Nha và cho Paul chọn hộp thức ăn.
+                        </p>
+                        <p>
+                            Người ta cho rằng nếu Paul chọn hộp gắn cờ nước nào thì đội bóng của nước đó thắng. Paul chọn ngẫu nhiên một hộp.
+                        </p>
+                        <p class="text-orange-300 font-bold">
+                            Tính xác suất để Paul dự đoán đội Tây Ban Nha thắng.
+                        </p>
+                    </div>
+
+                    <div class="mt-5 flex justify-end">
+                        <button id="btn-close-problem" type="button"
+                            class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-sports uppercase tracking-wider text-sm sm:text-base px-6 py-2.5 rounded-xl shadow-lg transition transform hover:scale-105 cursor-pointer">
+                            ĐÓNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 4: TRÌNH BÀY LỜI GIẢI THEO PHONG CÁCH BẢN TIN THỂ THAO
+             ===================================================================== -->
+        <section id="solution-stage" class="hidden relative w-full h-full flex flex-col justify-between p-3 sm:p-5 md:p-6 bg-gradient-to-br from-stadiumBlue via-broadcastBlue to-slate-950 stadium-grid overflow-y-auto custom-scroll">
+            
+            <!-- Header Bản tin Giải mã -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-400/30 pb-2 sm:pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-orange-500 text-white font-sports text-xs sm:text-sm px-3 py-1 rounded-lg tracking-wider uppercase shadow">
+                        Phân tích thể thao
+                    </span>
+                    <h2 class="font-sports text-lg sm:text-2xl md:text-3xl tracking-wide uppercase text-white">
+                        GIẢI MÃ XÁC SUẤT
+                    </h2>
+                </div>
+
+                <!-- Nút nghe lời giải bằng giọng đọc tiếng Việt -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-speak-solution" type="button"
+                        class="flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                        </svg>
+                        <span id="speak-btn-label">Nghe lời giải</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh chọn các bước trình bày (Bước 1 -> Bước 2 -> Bước 3) -->
+            <div class="grid grid-cols-3 gap-2 my-2">
+                <button type="button" data-step="1" class="step-tab bg-sky-500 text-slate-950 font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl transition cursor-pointer">
+                    Bước 1: Xác định biến cố
+                </button>
+                <button type="button" data-step="2" class="step-tab bg-slate-800/80 text-sky-200 border border-sky-400/30 font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl transition cursor-pointer">
+                    Bước 2: Xét đồng khả năng
+                </button>
+                <button type="button" data-step="3" class="step-tab bg-slate-800/80 text-sky-200 border border-sky-400/30 font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl transition cursor-pointer">
+                    Bước 3: Công bố kết quả
+                </button>
+            </div>
+
+            <!-- NỘI DUNG CHÍNH CỦA TỪNG BƯỚC -->
+            <div class="flex-1 flex flex-col justify-center my-1">
+                
+                <!-- BƯỚC 1: XÁC ĐỊNH HAI BIẾN CỐ -->
+                <div id="solution-step-1" class="solution-step-panel flex flex-col items-center justify-center animate-slide-up">
+                    <!-- Nhân vật Bạch tuộc Paul minh họa SVG phía trên -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-sky-400/30 to-blue-900/60 border-2 border-sky-300/60 flex items-center justify-center shadow-[0_0_25px_rgba(56,189,248,0.4)] animate-float">
+                            <!-- Icon Bạch tuộc Paul cách điệu -->
+                            <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64">
+                                <circle cx="32" cy="24" r="14" fill="#f97316"/>
+                                <circle cx="27" cy="22" r="3" fill="#fff"/>
+                                <circle cx="37" cy="22" r="3" fill="#fff"/>
+                                <circle cx="27.5" cy="22" r="1.5" fill="#0f172a"/>
+                                <circle cx="36.5" cy="22" r="1.5" fill="#0f172a"/>
+                                <path d="M27 28 Q32 32 37 28" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <path d="M20 34 C14 42, 12 50, 18 52" stroke="#ea580c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M26 36 C23 44, 22 52, 26 54" stroke="#f97316" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M38 36 C41 44, 42 52, 38 54" stroke="#f97316" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M44 34 C50 42, 52 50, 46 52" stroke="#ea580c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="mt-1 text-xs sm:text-sm font-bold text-sky-200">Paul chọn ngẫu nhiên 1 trong 2 hộp</span>
+                    </div>
+
+                    <!-- Sơ đồ nhánh đối xứng SVG -->
+                    <svg class="w-64 sm:w-96 h-8 sm:h-10 text-sky-400" viewBox="0 0 300 40" fill="none">
+                        <path d="M150 2 L150 18 L60 18 L60 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M150 18 L240 18 L240 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <polygon points="55,32 65,32 60,39" fill="currentColor"/>
+                        <polygon points="235,32 245,32 240,39" fill="currentColor"/>
+                    </svg>
+
+                    <!-- Hai nhánh đối xứng có kích thước và hiệu ứng giống nhau -->
+                    <div class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+                        <!-- Nhánh 1: Tây Ban Nha -->
+                        <div class="bg-slate-900/80 border-2 border-sky-400/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 shadow-lg hover:border-orange-400 transition">
+                            <!-- Cờ Tây Ban Nha SVG -->
+                            <div class="w-14 h-10 sm:w-16 sm:h-11 rounded-lg overflow-hidden border border-white/30 shrink-0 shadow">
+                                <svg viewBox="0 0 30 20" class="w-full h-full">
+                                    <rect width="30" height="5" y="0" fill="#AA151B"/>
+                                    <rect width="30" height="10" y="5" fill="#F1BF00"/>
+                                    <rect width="30" height="5" y="15" fill="#AA151B"/>
+                                    <circle cx="9" cy="10" r="2.2" fill="#AA151B"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="inline-block bg-sky-500/20 text-sky-300 font-bold text-xs px-2 py-0.5 rounded mb-1">Biến cố A₁</span>
+                                <p class="text-xs sm:text-sm md:text-base font-semibold text-white">
+                                    A₁: “Paul chọn hộp thức ăn gắn cờ Tây Ban Nha”.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Nhánh 2: Hà Lan -->
+                        <div class="bg-slate-900/80 border-2 border-sky-400/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 shadow-lg hover:border-orange-400 transition">
+                            <!-- Cờ Hà Lan SVG -->
+                            <div class="w-14 h-10 sm:w-16 sm:h-11 rounded-lg overflow-hidden border border-white/30 shrink-0 shadow">
+                                <svg viewBox="0 0 30 20" class="w-full h-full">
+                                    <rect width="30" height="6.67" y="0" fill="#AE1C28"/>
+                                    <rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/>
+                                    <rect width="30" height="6.67" y="13.33" fill="#21468B"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="inline-block bg-sky-500/20 text-sky-300 font-bold text-xs px-2 py-0.5 rounded mb-1">Biến cố A₂</span>
+                                <p class="text-xs sm:text-sm md:text-base font-semibold text-white">
+                                    A₂: “Paul chọn hộp thức ăn gắn cờ Hà Lan”.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BƯỚC 2: XÉT SỰ ĐỒNG KHẢ NĂNG -->
+                <div id="solution-step-2" class="solution-step-panel hidden flex flex-col items-center justify-center animate-slide-up space-y-3 sm:space-y-4">
+                    <!-- Hai hộp thức ăn đồng thời phát sáng với cường độ giống nhau -->
+                    <div class="w-full max-w-3xl grid grid-cols-2 gap-4 sm:gap-8">
+                        <!-- Hộp 1 -->
+                        <div class="bg-slate-900/85 border-2 border-orange-400 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center animate-pulse-glow">
+                            <svg viewBox="0 0 30 20" class="w-14 h-9 sm:w-20 sm:h-13 rounded shadow mb-2 border border-white/30">
+                                <rect width="30" height="5" y="0" fill="#AA151B"/>
+                                <rect width="30" height="10" y="5" fill="#F1BF00"/>
+                                <rect width="30" height="5" y="15" fill="#AA151B"/>
+                            </svg>
+                            <span class="text-xs sm:text-sm font-bold text-orange-300">Hộp Tây Ban Nha</span>
+                            <span class="text-[11px] sm:text-xs text-sky-200 mt-0.5">Kích thước & thức ăn như nhau</span>
+                        </div>
+
+                        <!-- Hộp 2 -->
+                        <div class="bg-slate-900/85 border-2 border-orange-400 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center animate-pulse-glow">
+                            <svg viewBox="0 0 30 20" class="w-14 h-9 sm:w-20 sm:h-13 rounded shadow mb-2 border border-white/30">
+                                <rect width="30" height="6.67" y="0" fill="#AE1C28"/>
+                                <rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/>
+                                <rect width="30" height="6.67" y="13.33" fill="#21468B"/>
+                            </svg>
+                            <span class="text-xs sm:text-sm font-bold text-orange-300">Hộp Hà Lan</span>
+                            <span class="text-[11px] sm:text-xs text-sky-200 mt-0.5">Kích thước & thức ăn như nhau</span>
+                        </div>
+                    </div>
+
+                    <!-- Khung nhận xét làm nổi bật HAI BIẾN CỐ ĐỒNG KHẢ NĂNG -->
+                    <div class="w-full max-w-3xl bg-slate-950/85 border border-sky-400/50 rounded-2xl p-3.5 sm:p-5 text-center shadow-xl">
+                        <p class="text-xs sm:text-base md:text-lg text-sky-50 leading-relaxed">
+                            “Vì Paul chọn ngẫu nhiên một trong hai hộp giống nhau nên hai biến cố A₁ và A₂ là 
+                            <span class="inline-block bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold px-2.5 py-0.5 rounded-lg shadow mx-1">
+                                HAI BIẾN CỐ ĐỒNG KHẢ NĂNG
+                            </span>
+                            và luôn xảy ra duy nhất một trong hai biến cố.”
+                        </p>
+                    </div>
+                </div>
+
+                <!-- BƯỚC 3: CÔNG BỐ KẾT QUẢ -->
+                <div id="solution-step-3" class="solution-step-panel hidden flex flex-col items-center justify-center animate-slide-up space-y-3">
+                    <!-- Bảng điện tử công bố kết quả chia thành 2 khu vực bằng nhau -->
+                    <div class="w-full max-w-4xl bg-slate-950/90 border-2 border-sky-400/60 rounded-2xl overflow-hidden shadow-2xl">
+                        <div class="bg-gradient-to-r from-blue-900 via-sky-800 to-blue-900 py-1.5 px-4 text-center border-b border-sky-400/40">
+                            <span class="font-sports tracking-widest text-xs sm:text-sm uppercase text-sky-100">
+                                BẢNG CÔNG BỐ XÁC SUẤT DỰ ĐOÁN
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 divide-x divide-sky-400/30">
+                            <!-- Bên trái: Tây Ban Nha -->
+                            <div class="p-3 sm:p-5 flex flex-col items-center text-center bg-gradient-to-b from-amber-500/10 to-transparent">
+                                <svg viewBox="0 0 30 20" class="w-14 h-9 sm:w-20 sm:h-13 rounded shadow-md border border-white/30 mb-2">
+                                    <rect width="30" height="5" y="0" fill="#AA151B"/>
+                                    <rect width="30" height="10" y="5" fill="#F1BF00"/>
+                                    <rect width="30" height="5" y="15" fill="#AA151B"/>
+                                </svg>
+                                <h4 class="font-bold text-xs sm:text-base text-amber-300 mb-1">Đội Tây Ban Nha (A₁)</h4>
+                                <div class="text-base sm:text-xl md:text-2xl font-extrabold text-white my-1">
+                                    P(A₁) = 
+                                    <span class="math-frac text-orange-400">
+                                        <span class="num">1</span>
+                                        <span class="den">2</span>
+                                    </span>
+                                    = 50%
+                                </div>
+                                <!-- Thanh biểu diễn xác suất 50% -->
+                                <div class="w-full max-w-[180px] bg-slate-800 h-3 rounded-full overflow-hidden mt-2 border border-sky-400/30">
+                                    <div class="bg-gradient-to-r from-orange-500 to-amber-400 h-full w-1/2 rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <!-- Bên phải: Hà Lan -->
+                            <div class="p-3 sm:p-5 flex flex-col items-center text-center bg-gradient-to-b from-sky-500/10 to-transparent">
+                                <svg viewBox="0 0 30 20" class="w-14 h-9 sm:w-20 sm:h-13 rounded shadow-md border border-white/30 mb-2">
+                                    <rect width="30" height="6.67" y="0" fill="#AE1C28"/>
+                                    <rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/>
+                                    <rect width="30" height="6.67" y="13.33" fill="#21468B"/>
+                                </svg>
+                                <h4 class="font-bold text-xs sm:text-base text-sky-300 mb-1">Đội Hà Lan (A₂)</h4>
+                                <div class="text-base sm:text-xl md:text-2xl font-extrabold text-white my-1">
+                                    P(A₂) = 
+                                    <span class="math-frac text-sky-400">
+                                        <span class="num">1</span>
+                                        <span class="den">2</span>
+                                    </span>
+                                    = 50%
+                                </div>
+                                <!-- Thanh biểu diễn xác suất 50% bằng độ dài bên trái -->
+                                <div class="w-full max-w-[180px] bg-slate-800 h-3 rounded-full overflow-hidden mt-2 border border-sky-400/30">
+                                    <div class="bg-gradient-to-r from-sky-500 to-cyan-300 h-full w-1/2 rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kết luận chính xác -->
+                    <div class="w-full max-w-4xl bg-gradient-to-r from-orange-600/30 via-orange-500/40 to-orange-600/30 border-2 border-orange-400 rounded-2xl px-4 py-2.5 sm:py-3 text-center shadow-lg">
+                        <p class="text-xs sm:text-base md:text-lg font-bold text-white">
+                            Vậy xác suất để Paul dự đoán đội Tây Ban Nha thắng là 
+                            <span class="math-frac text-amber-300 text-lg sm:text-2xl">
+                                <span class="num">1</span>
+                                <span class="den">2</span>
+                            </span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh điều hướng dưới cùng của phần Lời giải -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-400/30">
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev-step" type="button"
+                        class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-sky-400/40 text-sky-100 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition cursor-pointer">
+                        ← Bước trước
+                    </button>
+                    <button id="btn-next-step" type="button"
+                        class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition cursor-pointer">
+                        Bước tiếp theo →
+                    </button>
+                </div>
+
+                <button id="btn-full-solution" type="button"
+                    class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-sports tracking-wider uppercase text-xs sm:text-base px-4 sm:px-6 py-2 rounded-xl shadow-lg transition transform hover:scale-105 cursor-pointer">
+                    📄 XEM TOÀN BỘ LỜI GIẢI
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 5: TRANG LỜI GIẢI ĐẦY ĐỦ ĐỂ HỌC SINH ĐỐI CHIẾU VÀO VỞ
+             ===================================================================== -->
+        <section id="full-solution-stage" class="hidden relative w-full h-full flex flex-col justify-between p-3 sm:p-6 bg-gradient-to-b from-slate-900 via-broadcastBlue to-stadiumBlue overflow-y-auto custom-scroll animate-fade-in">
+            <div class="max-w-3xl w-full mx-auto bg-white text-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-2xl border-4 border-sky-400">
+                <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2.5 mb-3 sm:mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-blue-700 text-white font-sports uppercase tracking-wider text-xs sm:text-sm px-3 py-1 rounded-lg">
+                            Bài giải chuẩn
+                        </span>
+                        <h3 class="font-bold text-base sm:text-xl text-blue-950">Bài 8.5 (SGK Toán 7 – trang 55)</h3>
+                    </div>
+                    <button id="btn-speak-full" type="button"
+                        class="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">
+                        🔊 Đọc bài giải
+                    </button>
+                </div>
+
+                <!-- Nội dung bài giải trình bày sạch đẹp -->
+                <div class="space-y-2.5 sm:space-y-3 text-xs sm:text-base md:text-lg leading-relaxed text-slate-800">
+                    <p class="font-bold text-blue-900 underline decoration-orange-500 decoration-2 underline-offset-4">
+                        Bài giải
+                    </p>
+                    <p>Xét các biến cố sau:</p>
+                    <ul class="list-none pl-3 sm:pl-5 space-y-1.5 font-medium text-slate-900">
+                        <li><strong class="text-blue-700">A₁:</strong> “Paul chọn hộp thức ăn gắn cờ Tây Ban Nha”.</li>
+                        <li><strong class="text-blue-700">A₂:</strong> “Paul chọn hộp thức ăn gắn cờ Hà Lan”.</li>
+                    </ul>
+                    <p>
+                        Vì Paul chọn ngẫu nhiên một trong hai hộp giống nhau nên hai biến cố A₁ và A₂ là đồng khả năng và luôn xảy ra duy nhất một trong hai biến cố.
+                    </p>
+                    <div class="bg-sky-50 border-l-4 border-blue-600 px-4 py-2 rounded-r-xl font-bold text-blue-950">
+                        Do đó: P(A₁) = P(A₂) = 
+                        <span class="math-frac text-orange-600 text-base sm:text-xl">
+                            <span class="num">1</span>
+                            <span class="den">2</span>
+                        </span>.
+                    </div>
+                    <p class="font-bold text-slate-950">
+                        Vậy xác suất để Paul dự đoán đội Tây Ban Nha thắng là 
+                        <span class="math-frac text-orange-600 text-base sm:text-xl">
+                            <span class="num">1</span>
+                            <span class="den">2</span>
+                        </span>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn đối chiếu và nút TIẾP TỤC chủ động -->
+            <div class="max-w-3xl w-full mx-auto mt-3 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/90 border border-sky-400/50 px-4 py-3 rounded-2xl">
+                <div class="flex items-center gap-2.5 text-center sm:text-left">
+                    <span class="text-xl sm:text-2xl">✍️</span>
+                    <p class="text-xs sm:text-sm md:text-base font-semibold text-amber-300">
+                        “Các em hãy đối chiếu lời giải trên màn hình với bài làm của mình trong vở nhé!”
+                    </p>
+                </div>
+                <button id="btn-continue-end" type="button"
+                    class="shrink-0 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-sports uppercase tracking-wider text-sm sm:text-base px-6 py-2.5 rounded-xl shadow-lg transition transform hover:scale-105 cursor-pointer">
+                    TIẾP TỤC →
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 6: MÀN HÌNH KẾT THÚC BÀI HỌC
+             ===================================================================== -->
+        <section id="ending-stage" class="hidden relative w-full h-full flex flex-col items-center justify-center p-4 sm:p-8 text-center overflow-hidden animate-fade-in">
+            <!-- Nền sân vận động bóng đá vẽ bằng SVG + Hiệu ứng ánh sáng -->
+            <div class="absolute inset-0 bg-gradient-to-b from-stadiumBlue via-broadcastBlue to-emerald-950 pointer-events-none"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                <!-- Đèn pha sân vận động -->
+                <circle cx="120" cy="60" r="90" fill="#38bdf8" opacity="0.35"/>
+                <circle cx="680" cy="60" r="90" fill="#f97316" opacity="0.35"/>
+                <!-- Mặt cỏ sân bóng -->
+                <polygon points="0,330 800,330 800,450 0,450" fill="#065f46"/>
+                <ellipse cx="400" cy="385" rx="140" ry="32" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+                <line x1="400" y1="330" x2="400" y2="450" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+            </svg>
+
+            <div class="relative z-10 max-w-3xl flex flex-col items-center animate-slide-up">
+                <!-- Hai lá cờ Hà Lan và Tây Ban Nha -->
+                <div class="flex items-center justify-center gap-4 sm:gap-6 mb-4 animate-float">
+                    <!-- Cờ Hà Lan -->
+                    <div class="w-16 h-11 sm:w-24 sm:h-16 rounded-xl overflow-hidden shadow-xl border-2 border-white/60 transform -rotate-6">
+                        <svg viewBox="0 0 30 20" class="w-full h-full">
+                            <rect width="30" height="6.67" y="0" fill="#AE1C28"/>
+                            <rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/>
+                            <rect width="30" height="6.67" y="13.33" fill="#21468B"/>
+                        </svg>
+                    </div>
+
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-orange-500/90 flex items-center justify-center font-sports text-sm sm:text-lg font-bold shadow-lg border border-white/50">
+                        VS
+                    </div>
+
+                    <!-- Cờ Tây Ban Nha -->
+                    <div class="w-16 h-11 sm:w-24 sm:h-16 rounded-xl overflow-hidden shadow-xl border-2 border-white/60 transform rotate-6">
+                        <svg viewBox="0 0 30 20" class="w-full h-full">
+                            <rect width="30" height="5" y="0" fill="#AA151B"/>
+                            <rect width="30" height="10" y="5" fill="#F1BF00"/>
+                            <rect width="30" height="5" y="15" fill="#AA151B"/>
+                            <circle cx="9" cy="10" r="2.2" fill="#AA151B"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="bg-sky-500/25 border border-sky-300/50 text-sky-200 font-sports tracking-widest uppercase text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
+                    Tổng kết bài học
+                </span>
+
+                <h2 class="font-sports text-2xl sm:text-4xl md:text-5xl font-bold uppercase tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-amber-300 mb-3 sm:mb-4">
+                    XÁC SUẤT – TOÁN HỌC TRONG CUỘC SỐNG
+                </h2>
+
+                <div class="bg-slate-950/75 border border-sky-400/40 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 mb-5 sm:mb-7 shadow-2xl">
+                    <p class="text-sm sm:text-lg md:text-xl text-sky-50 leading-relaxed font-medium">
+                        “Xác suất giúp chúng ta đánh giá khả năng xảy ra của một biến cố. Tuy nhiên, một dự đoán ngẫu nhiên không thể khẳng định chắc chắn kết quả của trận bóng đá.”
+                    </p>
+                </div>
+
+                <!-- Hai nút điều hướng cuối cùng -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                    <button id="btn-replay-news" type="button"
+                        class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border-2 border-sky-400/60 text-white font-sports uppercase tracking-wider text-sm sm:text-lg px-6 py-3 rounded-2xl shadow-lg transition transform hover:scale-105 cursor-pointer">
+                        <span>🔄 XEM LẠI BẢN TIN</span>
+                    </button>
+                    <button id="btn-finish-lesson" type="button"
+                        class="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-sports uppercase tracking-wider text-sm sm:text-lg px-7 py-3 rounded-2xl shadow-[0_0_25px_rgba(249,115,22,0.6)] transition transform hover:scale-105 cursor-pointer">
+                        <span>🎓 HOÀN THÀNH</span>
+                    </button>
+                </div>
+
+                <!-- Thông báo xác nhận khi bấm HOÀN THÀNH -->
+                <div id="finish-banner" class="hidden mt-4 bg-emerald-900/90 border border-emerald-400 text-emerald-100 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold animate-fade-in">
+                    Chúc mừng các em đã hoàn thành hoạt động Vận dụng – Bài 30! Các em có thể bấm “XEM LẠI BẢN TIN” bất cứ lúc nào.
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODAL CÀI ĐẶT DÀNH CHO GIÁO VIÊN (ĐIỀU CHỈNH QUESTION_TIME)
+             ===================================================================== -->
+        <div id="teacher-modal" class="hidden absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+            <div class="w-full max-w-md bg-slate-900 border border-sky-400/50 rounded-2xl p-5 shadow-2xl">
+                <h3 class="font-bold text-base sm:text-lg text-sky-200 mb-2">⚙️ Thiết lập dành cho Giáo viên</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                    Điều chỉnh thời điểm (tính bằng giây) bắt đầu hiển thị câu hỏi trên bảng điện tử trong video:
+                </p>
+                <label class="block text-xs font-bold text-sky-300 uppercase mb-1" for="input-question-time">
+                    Thời điểm hiển thị câu hỏi (QUESTION_TIME - giây):
+                </label>
+                <input id="input-question-time" type="number" step="0.1" min="0" max="40" value="32"
+                    class="w-full bg-slate-800 border border-sky-500/40 rounded-xl px-3 py-2 text-white font-bold text-base focus:outline-none focus:border-orange-400 mb-4">
+                <div class="flex justify-end gap-2">
+                    <button id="btn-cancel-settings" type="button" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer">
+                        Hủy
+                    </button>
+                    <button id="btn-save-settings" type="button" class="bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl cursor-pointer">
+                        Lưu thiết lập
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Chú thích chân trang gọn gàng -->
+    <footer class="w-full max-w-6xl mt-2 text-center text-[11px] sm:text-xs text-sky-300/70">
+        Học liệu điện tử tương tác • Toán 7 (Kết nối tri thức với cuộc sống) – Bài 30: Làm quen với xác suất của biến cố
+    </footer>
+
+    <script>
+        /**
+         * =========================================================================
+         * CẤU HÌNH & QUẢN LÝ TRẠNG THÁI HỌC LIỆU VIDEO TƯƠNG TÁC
+         * =========================================================================
+         */
+        // Biến quy định thời điểm bắt đầu xuất hiện câu hỏi trên bảng điện tử (mặc định 32 giây)
+        let QUESTION_TIME = 32;
+
+        // Danh sách 3 gợi ý tuần tự (không chứa đáp án)
+        const HINTS_DATA = [
+            "Gợi ý 1: Khi Paul chọn ngẫu nhiên một hộp thức ăn, có những biến cố nào có thể xảy ra?",
+            "Gợi ý 2: Hai biến cố đó có đồng khả năng không?",
+            "Gợi ý 3: Hãy vận dụng quy tắc tính xác suất của các biến cố đồng khả năng."
+        ];
+
+        // Nội dung lời giải dùng cho tính năng đọc giọng tiếng Việt (Web Speech API)
+        const SOLUTION_SPEECH_TEXT = 
+            "Bài giải. Xét các biến cố sau: " +
+            "A một: Paul chọn hộp thức ăn gắn cờ Tây Ban Nha. " +
+            "A hai: Paul chọn hộp thức ăn gắn cờ Hà Lan. " +
+            "Vì Paul chọn ngẫu nhiên một trong hai hộp giống nhau nên hai biến cố A một và A hai là đồng khả năng và luôn xảy ra duy nhất một trong hai biến cố. " +
+            "Do đó: P của A một bằng P của A hai bằng một phần hai. " +
+            "Vậy xác suất để Paul dự đoán đội Tây Ban Nha thắng là một phần hai.";
+
+        // Trạng thái ứng dụng
+        const appState = {
+            hasStarted: false,
+            videoEnded: false,
+            hintIndex: 0,
+            currentSolutionStep: 1,
+            isMuted: false
+        };
+
+        // Tham chiếu các phần tử DOM chính
+        const videoEl = document.getElementById('news-video');
+        const lastFrameCanvas = document.getElementById('last-frame-canvas');
+        const startOverlay = document.getElementById('start-overlay');
+        const liveBadge = document.getElementById('live-badge');
+        const digitalBoardOverlay = document.getElementById('digital-board-overlay');
+        const boardQuestionView = document.getElementById('board-question-view');
+        const boardPauseView = document.getElementById('board-pause-view');
+
+        // Các giai đoạn màn hình
+        const videoStage = document.getElementById('video-stage');
+        const solutionStage = document.getElementById('solution-stage');
+        const fullSolutionStage = document.getElementById('full-solution-stage');
+        const endingStage = document.getElementById('ending-stage');
+
+        // Các nút và hộp thoại tương tác
+        const btnStartNews = document.getElementById('btn-start-news');
+        const videoErrorNote = document.getElementById('video-error-note');
+        const videoErrorDetail = document.getElementById('video-error-detail');
+        const btnReadProblem = document.getElementById('btn-read-problem');
+        const problemModal = document.getElementById('problem-modal');
+        const btnCloseProblem = document.getElementById('btn-close-problem');
+        const btnCloseProblemX = document.getElementById('btn-close-problem-x');
+        const btnShowHint = document.getElementById('btn-show-hint');
+        const hintsBox = document.getElementById('hints-box');
+        const hintsList = document.getElementById('hints-list');
+        const hintCounter = document.getElementById('hint-counter');
+        const btnCompleted = document.getElementById('btn-completed');
+
+        // Điều khiển phần Lời giải
+        const stepTabs = document.querySelectorAll('.step-tab');
+        const stepPanels = document.querySelectorAll('.solution-step-panel');
+        const btnPrevStep = document.getElementById('btn-prev-step');
+        const btnNextStep = document.getElementById('btn-next-step');
+        const btnFullSolution = document.getElementById('btn-full-solution');
+        const btnContinueEnd = document.getElementById('btn-continue-end');
+
+        // Điều khiển Màn hình kết thúc & Âm thanh
+        const btnReplayNews = document.getElementById('btn-replay-news');
+        const btnFinishLesson = document.getElementById('btn-finish-lesson');
+        const finishBanner = document.getElementById('finish-banner');
+        const btnToggleAudio = document.getElementById('btn-toggle-audio');
+        const btnSpeakSolution = document.getElementById('btn-speak-solution');
+        const btnSpeakFull = document.getElementById('btn-speak-full');
+
+        // Cài đặt giáo viên
+        const btnTeacherSettings = document.getElementById('btn-teacher-settings');
+        const teacherModal = document.getElementById('teacher-modal');
+        const inputQuestionTime = document.getElementById('input-question-time');
+        const btnSaveSettings = document.getElementById('btn-save-settings');
+        const btnCancelSettings = document.getElementById('btn-cancel-settings');
+
+        /**
+         * =========================================================================
+         * 1. XỬ LÝ PHÁT VIDEO & ĐỒNG BỘ THỜI GIAN (timeupdate, ended)
+         * =========================================================================
+         */
+        function showVideoLoadError(customReason) {
+            if (customReason) {
+                videoErrorDetail.innerHTML = customReason;
+            }
+            videoErrorNote.classList.remove('hidden');
+            startOverlay.classList.remove('hidden');
+        }
+
+        videoEl.addEventListener('error', () => {
+            const mediaErr = videoEl.error;
+            let reasonMsg = 'Không tìm thấy hoặc không thể đọc tệp <strong>./video.mp4</strong>. Giáo viên vui lòng kiểm tra lại để đảm bảo tệp <strong>video.mp4</strong> nằm trong <strong>cùng thư mục</strong> với tệp <strong>index.html</strong>.';
+            if (mediaErr && mediaErr.code === 4) {
+                reasonMsg = 'Tệp <strong>./video.mp4</strong> không tồn tại ở đường dẫn tương đối hoặc định dạng MP4 (H.264/AAC) chưa được hỗ trợ. Vui lòng đặt đúng tệp <strong>video.mp4</strong> cùng thư mục với <strong>index.html</strong>.';
+            }
+            showVideoLoadError(reasonMsg);
+        });
+
+        videoEl.addEventListener('loadedmetadata', () => {
+            videoErrorNote.classList.add('hidden');
+        });
+
+        // Bấm nút BẮT ĐẦU XEM BẢN TIN -> phát video có âm thanh
+        btnStartNews.addEventListener('click', () => {
+            stopSpeech();
+            videoErrorNote.classList.add('hidden');
+            appState.hasStarted = true;
+            appState.videoEnded = false;
+
+            lastFrameCanvas.classList.add('hidden');
+            digitalBoardOverlay.classList.add('hidden');
+            boardQuestionView.classList.add('hidden');
+            boardPauseView.classList.add('hidden');
+
+            // Đảm bảo nạp nguồn tương đối ./video.mp4 nếu chưa có
+            if (!videoEl.getAttribute('src')) {
+                videoEl.setAttribute('src', './video.mp4');
+            }
+
+            try {
+                videoEl.currentTime = 0;
+            } catch (e) {
+                // Bỏ qua nếu metadata chưa nạp xong trước khi play()
+            }
+
+            videoEl.muted = appState.isMuted;
+            videoEl.volume = 1.0;
+
+            const playPromise = videoEl.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        startOverlay.classList.add('hidden');
+                    })
+                    .catch((err) => {
+                        // Nếu trình duyệt yêu cầu tương tác lại hoặc không tìm thấy file
+                        if (videoEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || videoEl.error) {
+                            showVideoLoadError('Không tìm thấy tệp <strong>./video.mp4</strong>. Vui lòng đặt tệp <strong>video.mp4</strong> cùng thư mục với <strong>index.html</strong> và tải lại trang.');
+                        } else {
+                            // Cho phép người dùng bấm trực tiếp trên controls của thẻ video nếu cần
+                            startOverlay.classList.add('hidden');
+                            videoEl.controls = true;
+                        }
+                    });
+            } else {
+                startOverlay.classList.add('hidden');
+            }
+        });
+
+        // Đồng bộ theo thời gian phát video
+        videoEl.addEventListener('timeupdate', () => {
+            if (!appState.hasStarted) return;
+
+            const currentTime = videoEl.currentTime;
+
+            // Nếu học sinh tua lại video trước khi kết thúc, khôi phục trạng thái đang phát
+            if (appState.videoEnded && !videoEl.ended && currentTime < (videoEl.duration || 40) - 0.3) {
+                appState.videoEnded = false;
+                lastFrameCanvas.classList.add('hidden');
+            }
+
+            if (appState.videoEnded) return;
+
+            // Trong khoảng 32 giây đầu: giữ nguyên video, không chèn nội dung che khuất
+            if (currentTime < QUESTION_TIME) {
+                liveBadge.classList.add('hidden');
+                digitalBoardOverlay.classList.add('hidden');
+                boardQuestionView.classList.add('hidden');
+                boardPauseView.classList.add('hidden');
+            } else {
+                // Từ giây thứ 32 trở đi: hiển thị nhẹ nhàng câu hỏi bên trong bảng điện tử ở giữa
+                liveBadge.classList.remove('hidden');
+                digitalBoardOverlay.classList.remove('hidden');
+                boardQuestionView.classList.remove('hidden');
+                boardPauseView.classList.add('hidden');
+            }
+        });
+
+        // Chụp khung hình cuối cùng của video lên canvas để đảm bảo không bao giờ bị màn hình đen
+        function freezeLastVideoFrame() {
+            try {
+                if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                    lastFrameCanvas.width = videoEl.videoWidth;
+                    lastFrameCanvas.height = videoEl.videoHeight;
+                    const ctx = lastFrameCanvas.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0, lastFrameCanvas.width, lastFrameCanvas.height);
+                    lastFrameCanvas.classList.remove('hidden');
+                }
+            } catch (err) {
+                // Nếu trình duyệt chặn đọc pixel video cục bộ, thẻ <video> vẫn giữ nguyên khung hình cuối nhờ không gọi load()
+            }
+        }
+
+        // Khi video phát hết (~40.18 giây): giữ nguyên khung hình cuối, mở bảng tương tác suy ngẫm
+        videoEl.addEventListener('ended', () => {
+            appState.videoEnded = true;
+            videoEl.pause();
+            freezeLastVideoFrame();
+
+            liveBadge.classList.remove('hidden');
+            digitalBoardOverlay.classList.remove('hidden');
+            boardQuestionView.classList.add('hidden');
+            boardPauseView.classList.remove('hidden');
+        });
+
+        /**
+         * =========================================================================
+         * 2. XỬ LÝ BA NÚT TƯƠNG TÁC TRÊN BẢNG ĐIỆN TỬ CUỐI VIDEO
+         * =========================================================================
+         */
+        // Nút ĐỌC LẠI ĐỀ BÀI
+        btnReadProblem.addEventListener('click', () => {
+            problemModal.classList.remove('hidden');
+        });
+        btnCloseProblem.addEventListener('click', () => {
+            problemModal.classList.add('hidden');
+        });
+        btnCloseProblemX.addEventListener('click', () => {
+            problemModal.classList.add('hidden');
+        });
+
+        // Nút GỢI Ý (hiển thị lần lượt từng gợi ý 1 -> 2 -> 3)
+        btnShowHint.addEventListener('click', () => {
+            if (appState.hintIndex < HINTS_DATA.length) {
+                hintsBox.classList.remove('hidden');
+                const li = document.createElement('li');
+                li.className = "bg-sky-900/60 border border-sky-400/30 rounded-lg px-2 py-1 animate-fade-in";
+                li.textContent = HINTS_DATA[appState.hintIndex];
+                hintsList.appendChild(li);
+
+                appState.hintIndex++;
+                hintCounter.textContent = `${appState.hintIndex}/${HINTS_DATA.length}`;
+
+                if (appState.hintIndex >= HINTS_DATA.length) {
+                    btnShowHint.textContent = "💡 ĐÃ MỞ HẾT GỢI Ý";
+                    btnShowHint.classList.add('opacity-75');
+                }
+            }
+        });
+
+        // Nút EM ĐÃ HOÀN THÀNH -> chuyển sang phần trình bày lời giải
+        btnCompleted.addEventListener('click', () => {
+            stopSpeech();
+            videoStage.classList.add('hidden');
+            solutionStage.classList.remove('hidden');
+            setSolutionStep(1);
+        });
+
+        /**
+         * =========================================================================
+         * 3. ĐIỀU HƯỚNG CÁC BƯỚC TRÌNH BÀY LỜI GIẢI & LỜI GIẢI ĐẦY ĐỦ
+         * =========================================================================
+         */
+        function setSolutionStep(stepNumber) {
+            appState.currentSolutionStep = stepNumber;
+
+            // Cập nhật trạng thái tab
+            stepTabs.forEach(tab => {
+                const s = Number(tab.dataset.step);
+                if (s === stepNumber) {
+                    tab.className = "step-tab bg-sky-500 text-slate-950 font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl shadow transition cursor-pointer";
+                } else {
+                    tab.className = "step-tab bg-slate-800/80 hover:bg-slate-700 text-sky-200 border border-sky-400/30 font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl transition cursor-pointer";
+                }
+            });
+
+            // Hiển thị panel tương ứng
+            stepPanels.forEach((panel, idx) => {
+                if (idx + 1 === stepNumber) {
+                    panel.classList.remove('hidden');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            // Cập nhật nút Bước trước / Bước tiếp theo
+            btnPrevStep.disabled = (stepNumber === 1);
+            if (stepNumber === 3) {
+                btnNextStep.textContent = "Xem toàn bộ lời giải →";
+            } else {
+                btnNextStep.textContent = "Bước tiếp theo →";
+            }
+        }
+
+        stepTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                setSolutionStep(Number(tab.dataset.step));
+            });
+        });
+
+        btnPrevStep.addEventListener('click', () => {
+            if (appState.currentSolutionStep > 1) {
+                setSolutionStep(appState.currentSolutionStep - 1);
+            }
+        });
+
+        btnNextStep.addEventListener('click', () => {
+            if (appState.currentSolutionStep < 3) {
+                setSolutionStep(appState.currentSolutionStep + 1);
+            } else {
+                openFullSolution();
+            }
+        });
+
+        function openFullSolution() {
+            solutionStage.classList.add('hidden');
+            fullSolutionStage.classList.remove('hidden');
+        }
+
+        btnFullSolution.addEventListener('click', openFullSolution);
+
+        // Nút TIẾP TỤC từ trang lời giải đầy đủ sang màn hình kết thúc
+        btnContinueEnd.addEventListener('click', () => {
+            stopSpeech();
+            fullSolutionStage.classList.add('hidden');
+            endingStage.classList.remove('hidden');
+            finishBanner.classList.add('hidden');
+        });
+
+        /**
+         * =========================================================================
+         * 4. MÀN HÌNH KẾT THÚC & ĐẶT LẠI TOÀN BỘ TRẠNG THÁI KHI XEM LẠI
+         * =========================================================================
+         */
+        function resetEntireLesson() {
+            stopSpeech();
+            appState.hasStarted = false;
+            appState.videoEnded = false;
+            appState.hintIndex = 0;
+            appState.currentSolutionStep = 1;
+
+            // Đặt lại giao diện gợi ý
+            hintsBox.classList.add('hidden');
+            hintsList.innerHTML = '';
+            hintCounter.textContent = `0/${HINTS_DATA.length}`;
+            btnShowHint.textContent = "💡 GỢI Ý";
+            btnShowHint.classList.remove('opacity-75');
+
+            // Đặt lại các modal & các stage
+            problemModal.classList.add('hidden');
+            solutionStage.classList.add('hidden');
+            fullSolutionStage.classList.add('hidden');
+            endingStage.classList.add('hidden');
+            finishBanner.classList.add('hidden');
+
+            // Quay lại màn hình video ban đầu
+            videoStage.classList.remove('hidden');
+            lastFrameCanvas.classList.add('hidden');
+            liveBadge.classList.add('hidden');
+            digitalBoardOverlay.classList.add('hidden');
+            boardQuestionView.classList.add('hidden');
+            boardPauseView.classList.add('hidden');
+            startOverlay.classList.remove('hidden');
+
+            videoEl.pause();
+            videoEl.currentTime = 0;
+        }
+
+        btnReplayNews.addEventListener('click', () => {
+            resetEntireLesson();
+            // Tự động phát lại từ đầu khi học sinh bấm XEM LẠI BẢN TIN
+            btnStartNews.click();
+        });
+
+        btnFinishLesson.addEventListener('click', () => {
+            stopSpeech();
+            finishBanner.classList.remove('hidden');
+        });
+
+        /**
+         * =========================================================================
+         * 5. QUẢN LÝ ÂM THANH & GIỌNG ĐỌC TIẾNG VIỆT (KHÔNG CHỒNG CHÉO ÂM THANH)
+         * =========================================================================
+         */
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('speak-btn-label').textContent = "Nghe lời giải";
+        }
+
+        function speakVietnameseSolution() {
+            if (appState.isMuted) return;
+            if (!('speechSynthesis' in window)) return;
+
+            // Nếu đang đọc thì dừng lại
+            if (window.speechSynthesis.speaking) {
+                stopSpeech();
+                return;
+            }
+
+            // Đảm bảo video gốc đã dừng để không chồng âm thanh
+            videoEl.pause();
+            stopSpeech();
+
+            const utterance = new SpeechSynthesisUtterance(SOLUTION_SPEECH_TEXT);
+            utterance.lang = 'vi-VN';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.05;
+
+            // Ưu tiên chọn giọng tiếng Việt nếu trình duyệt có sẵn
+            const voices = window.speechSynthesis.getVoices();
+            const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+            if (viVoice) {
+                utterance.voice = viVoice;
+            }
+
+            utterance.onstart = () => {
+                document.getElementById('speak-btn-label').textContent = "Đang đọc...";
+            };
+            utterance.onend = () => {
+                document.getElementById('speak-btn-label').textContent = "Nghe lời giải";
+            };
+            utterance.onerror = () => {
+                document.getElementById('speak-btn-label').textContent = "Nghe lời giải";
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        btnSpeakSolution.addEventListener('click', speakVietnameseSolution);
+        btnSpeakFull.addEventListener('click', speakVietnameseSolution);
+
+        // Nút Bật / Tắt âm thanh toàn cục
+        btnToggleAudio.addEventListener('click', () => {
+            appState.isMuted = !appState.isMuted;
+            videoEl.muted = appState.isMuted;
+
+            const iconOn = document.getElementById('icon-audio-on');
+            const iconOff = document.getElementById('icon-audio-off');
+            const statusText = document.getElementById('audio-status-text');
+
+            if (appState.isMuted) {
+                stopSpeech();
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                statusText.textContent = "Âm thanh: Tắt";
+            } else {
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                statusText.textContent = "Âm thanh: Bật";
+            }
+        });
+
+        // Nạp danh sách giọng đọc khi trình duyệt sẵn sàng
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        /**
+         * =========================================================================
+         * 6. CÀI ĐẶT THỜI ĐIỂM HIỂN THỊ CÂU HỎI CHO GIÁO VIÊN (QUESTION_TIME)
+         * =========================================================================
+         */
+        btnTeacherSettings.addEventListener('click', () => {
+            inputQuestionTime.value = QUESTION_TIME;
+            teacherModal.classList.remove('hidden');
+        });
+
+        btnCancelSettings.addEventListener('click', () => {
+            teacherModal.classList.add('hidden');
+        });
+
+        btnSaveSettings.addEventListener('click', () => {
+            const val = parseFloat(inputQuestionTime.value);
+            if (!isNaN(val) && val >= 0 && val <= 40) {
+                QUESTION_TIME = val;
+            }
+            teacherModal.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
